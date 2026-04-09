@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Digital Pro</title>
+    <style>
+        /* 1. FUNDO ANIMADO */
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(-45deg, #0f0c29, #302b63, #24243e, #000000);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            overflow: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 2. ESTRUTURA DO APP (GLASSMORPHISM) */
+        .app-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            width: 320px;
+            text-align: center;
+        }
+
+        /* 3. RELÓGIO DIGITAL */
+        #clock {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.5rem;
+            color: #00ffcc;
+            text-shadow: 0 0 10px #00ffcc;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        /* 4. TELA DA CALCULADORA */
+        .display {
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+            text-align: right;
+        }
+
+        #operation {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9rem;
+            height: 20px;
+            margin-bottom: 5px;
+        }
+
+        #result {
+            color: #ffffff;
+            font-size: 2rem;
+            font-weight: bold;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        /* 5. BOTÕES */
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        button {
+            padding: 15px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        button.operator {
+            color: #ff9f0a;
+            font-weight: bold;
+        }
+
+        button.equal {
+            background: #ff9f0a;
+            grid-column: span 2;
+        }
+
+        button.clear {
+            color: #ff3b30;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div id="clock">00:00:00</div>
+
+        <div class="display">
+            <div id="operation"></div>
+            <div id="result">0</div>
+        </div>
+
+        <div class="buttons-grid">
+            <button class="clear" onclick="clearDisplay()">C</button>
+            <button onclick="deleteLast()">DEL</button>
+            <button class="operator" onclick="appendOperator('/')">÷</button>
+            <button class="operator" onclick="appendOperator('*')">×</button>
+            
+            <button onclick="appendNumber('7')">7</button>
+            <button onclick="appendNumber('8')">8</button>
+            <button onclick="appendNumber('9')">9</button>
+            <button class="operator" onclick="appendOperator('-')">-</button>
+            
+            <button onclick="appendNumber('4')">4</button>
+            <button onclick="appendNumber('5')">5</button>
+            <button onclick="appendNumber('6')">6</button>
+            <button class="operator" onclick="appendOperator('+')">+</button>
+            
+            <button onclick="appendNumber('1')">1</button>
+            <button onclick="appendNumber('2')">2</button>
+            <button onclick="appendNumber('3')">3</button>
+            <button onclick="appendNumber('.')">.</button>
+            
+            <button onclick="appendNumber('0')">0</button>
+            <button class="equal" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <script>
+        // LÓGICA DO RELÓGIO
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('clock').textContent = `${hours}:${minutes}:${seconds}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // LÓGICA DA CALCULADORA
+        let currentInput = '0';
+        let pendingOperation = '';
+        const resultDisplay = document.getElementById('result');
+        const operationDisplay = document.getElementById('operation');
+
+        function updateDisplay() {
+            resultDisplay.textContent = currentInput;
+        }
+
+        function appendNumber(num) {
+            if (currentInput === '0') {
+                currentInput = num;
+            } else {
+                currentInput += num;
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(op) {
+            pendingOperation += currentInput + " " + op + " ";
+            operationDisplay.textContent = pendingOperation;
+            currentInput = '0';
+            updateDisplay();
+        }
+
+        function clearDisplay() {
+            currentInput = '0';
+            pendingOperation = '';
+            operationDisplay.textContent = '';
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            currentInput = currentInput.slice(0, -1);
+            if (currentInput === '') currentInput = '0';
+            updateDisplay();
+        }
+
+        function calculate() {
+            try {
+                let expression = pendingOperation + currentInput;
+                let result = eval(expression); // Nota: Em produção, usar um parser mais seguro.
+                currentInput = String(result);
+                pendingOperation = '';
+                operationDisplay.textContent = '';
+                updateDisplay();
+            } catch (e) {
+                currentInput = 'Erro';
+                updateDisplay();
+            }
+        }
+    </script>
+</body>
+</html>
